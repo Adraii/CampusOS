@@ -73,7 +73,7 @@ switch ($page) {
         $taskController->planner();
         break;
 
-    // Modul Pengelolaan Keuangan Mahasiswa (FinanceController)
+    // Modul Pengelolaan Keuangan Mahasiswa (FinanceController: index, CRUD, save_budget, export_csv)
     case 'finance':
         require_once __DIR__ . '/../app/controllers/FinanceController.php';
         $financeController = new FinanceController();

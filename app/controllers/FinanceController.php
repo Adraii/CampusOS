@@ -55,6 +55,9 @@ class FinanceController
             case 'api_summary':
                 $this->apiSummary();
                 break;
+            case 'export_csv':
+                $this->exportCsv();
+                break;
             default:
                 $this->index();
                 break;
@@ -277,6 +280,69 @@ class FinanceController
 
         header('Content-Type: application/json');
         echo json_encode($summary);
+        exit;
+    }
+
+    /**
+     * Mengekspor seluruh data transaksi keuangan pengguna aktif ke format CSV
+     */
+    public function exportCsv(): void
+    {
+        requireLogin();
+        $userId = currentUserId();
+
+        if (!$userId) {
+            header('Location: index.php?page=login');
+            exit;
+        }
+
+        // Ambil seluruh transaksi milik pengguna yang sedang login (terisolasi user_id)
+        $transactions = $this->financeModel->getTransactionsByUser($userId) ?: [];
+
+        // Bersihkan output buffer jika ada agar tidak ada karakter/HTML yang ikut tercetak
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        $filename = 'laporan-keuangan-campusos-' . date('Y-m-d') . '.csv';
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        $output = fopen('php://output', 'w');
+        if ($output === false) {
+            exit;
+        }
+
+        // Tambahkan UTF-8 BOM agar terbaca rapi saat dibuka di Microsoft Excel
+        fwrite($output, "\xEF\xBB\xBF");
+
+        // Header kolom CSV
+        fputcsv($output, [
+            'Tanggal',
+            'Tipe',
+            'Kategori',
+            'Keterangan',
+            'Nominal (Rp)',
+        ]);
+
+        // Baris data transaksi
+        foreach ($transactions as $tx) {
+            $typeLabel = (($tx['type'] ?? '') === 'income') ? 'Pemasukan' : 'Pengeluaran';
+            $description = trim((string) ($tx['description'] ?? ''));
+
+            fputcsv($output, [
+                $tx['transaction_date'] ?? '',
+                $typeLabel,
+                $tx['category'] ?? '',
+                $description !== '' ? $description : '-',
+                (float) ($tx['amount'] ?? 0),
+            ]);
+        }
+
+        fclose($output);
         exit;
     }
 
