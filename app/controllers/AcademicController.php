@@ -465,7 +465,7 @@ class AcademicController
                                                     <?php endif; ?>
                                                 </div>
                                             </div>
-                                            <a href="index.php?page=academic&action=delete_schedule&id=<?= (int)$s['id'] ?>" onclick="return confirm('Hapus sesi jadwal kuliah ini?')" style="color:#ef4444; text-decoration:none; font-size:1.1rem; padding:4px;" title="Hapus Sesi">&times;</a>
+                                            <a href="index.php?page=academic&action=delete_schedule&id=<?= (int)$s['id'] ?>" data-confirm="Hapus sesi jadwal kuliah ini?" data-confirm-title="Hapus Jadwal Kuliah" data-confirm-label="Ya, Hapus" data-confirm-variant="danger" style="color:#ef4444; text-decoration:none; font-size:1.1rem; padding:4px;" title="Hapus Sesi">&times;</a>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>
@@ -512,7 +512,7 @@ class AcademicController
                                     </td>
                                     <td style="padding: 12px 8px; text-align: right;">
                                         <button type="button" onclick="editCourse(<?= htmlspecialchars(json_encode($c), ENT_QUOTES, 'UTF-8') ?>)" style="background:none; border:none; color:#4f46e5; cursor:pointer; font-size:var(--font-size-xs); font-weight:var(--font-weight-medium); margin-right:8px;">Edit</button>
-                                        <a href="index.php?page=academic&action=delete_course&id=<?= (int)$c['id'] ?>" onclick="return confirm('Hapus mata kuliah ini? Seluruh jadwal terkait juga akan terhapus.')" style="color:#ef4444; text-decoration:none; font-size:var(--font-size-xs); font-weight:var(--font-weight-medium);">Hapus</a>
+                                        <a href="index.php?page=academic&action=delete_course&id=<?= (int)$c['id'] ?>" data-confirm="Hapus mata kuliah ini? Seluruh jadwal terkait juga akan terhapus." data-confirm-title="Hapus Mata Kuliah" data-confirm-label="Ya, Hapus" data-confirm-variant="danger" style="color:#ef4444; text-decoration:none; font-size:var(--font-size-xs); font-weight:var(--font-weight-medium);">Hapus</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

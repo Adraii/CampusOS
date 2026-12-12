@@ -188,7 +188,10 @@ $idealSess  = (int) ($preferences['preferred_session_hours'] ?? 2);
               <button
                 type="submit"
                 class="btn-lime"
-                onclick="return confirm('Simpan sesi belajar <?= e($rec['day_name']) ?> <?= e($rec['start_time']) ?>-<?= e($rec['end_time']) ?> WIB ke Kalender Kegiatanmu?');"
+                data-confirm="Simpan sesi belajar <?= e($rec['day_name']) ?> <?= e($rec['start_time']) ?>-<?= e($rec['end_time']) ?> WIB ke Kalender Kegiatanmu?"
+                data-confirm-title="Simpan Sesi Belajar"
+                data-confirm-label="Ya, Simpan"
+                data-confirm-variant="primary"
               >
                 <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12"></polyline>

@@ -316,7 +316,7 @@ $budgetBarClass = $isOverBudget ? 'is-danger' : ($isNearLimit ? 'is-warning' : '
                   >
                     ✏️
                   </button>
-                  <form method="POST" action="index.php?page=finance&action=delete_transaction&month=<?= e($currentMonth) ?>" onsubmit="return confirm('Apakah Anda yakin ingin menghapus catatan transaksi ini?');" style="margin:0;">
+                  <form method="POST" action="index.php?page=finance&action=delete_transaction&month=<?= e($currentMonth) ?>" data-confirm="Apakah Anda yakin ingin menghapus catatan transaksi ini?" data-confirm-title="Hapus Transaksi" data-confirm-label="Ya, Hapus" data-confirm-variant="danger" style="margin:0;">
                     <input type="hidden" name="page" value="finance">
                     <input type="hidden" name="action" value="delete_transaction">
                     <input type="hidden" name="id" value="<?= (int) $tx['id'] ?>">

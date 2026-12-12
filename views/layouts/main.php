@@ -170,7 +170,7 @@ $headerInfo = $pageHeadings[$currentPage] ?? [
           </div>
         </div>
 
-        <a href="index.php?page=logout" class="btn-lime btn-block" onclick="return confirm('Apakah Anda yakin ingin keluar dari CampusOS?');">
+        <a href="index.php?page=logout" class="btn-lime btn-block" data-confirm="Apakah Anda yakin ingin keluar dari CampusOS?" data-confirm-title="Keluar Akun" data-confirm-label="Ya, Keluar" data-confirm-variant="primary">
           <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
             <polyline points="16 17 21 12 16 7"></polyline>
@@ -326,6 +326,37 @@ $headerInfo = $pageHeadings[$currentPage] ?? [
           <button type="submit" class="btn-lime">Simpan Tugas</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       4. CUSTOM CONFIRMATION MODAL GLOBAL (Menggantikan dialog browser)
+       ==================================================================== -->
+  <div class="modal-backdrop" id="campusos-confirm-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card confirm-modal-card">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span class="confirm-modal-icon" id="confirmModalIcon" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </span>
+          <div>
+            <h2 class="modal-title" id="confirmModalTitle">Konfirmasi Tindakan</h2>
+            <p class="modal-subtitle" id="confirmModalSubtitle">Pastikan kembali sebelum melanjutkan aksi ini</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" id="confirmModalCloseBtn" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" style="margin: 0; font-size: var(--font-size-base); color: var(--text-primary); line-height: 1.6;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="confirmModalCancelBtn">Batal</button>
+        <button type="button" class="btn-danger" id="confirmModalConfirmBtn">Ya, Hapus</button>
+      </div>
     </div>
   </div>
 

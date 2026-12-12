@@ -247,7 +247,7 @@ $categoryLabels = [
                 >
                   Edit
                 </button>
-                <form method="POST" action="index.php?page=calendar&action=delete_event&date=<?= e($selectedDate) ?>" onsubmit="return confirm('Apakah Anda yakin ingin menghapus agenda <?= e(addslashes($ev['title'])) ?>?');" style="margin:0;">
+                <form method="POST" action="index.php?page=calendar&action=delete_event&date=<?= e($selectedDate) ?>" data-confirm="Apakah Anda yakin ingin menghapus agenda <?= e($ev['title']) ?>?" data-confirm-title="Hapus Agenda" data-confirm-label="Ya, Hapus" data-confirm-variant="danger" style="margin:0;">
                   <input type="hidden" name="page" value="calendar">
                   <input type="hidden" name="action" value="delete_event">
                   <input type="hidden" name="id" value="<?= (int) $ev['id'] ?>">

@@ -539,7 +539,7 @@ class FinanceController
                                         </td>
                                         <td style="padding:10px 8px; text-align:right;">
                                             <button type="button" onclick="editTransaction(<?= htmlspecialchars(json_encode($t), ENT_QUOTES, 'UTF-8') ?>)" style="background:none; border:none; color:#4f46e5; cursor:pointer; font-size:11px; margin-right:6px;">Edit</button>
-                                            <a href="index.php?page=finance&action=delete_transaction&id=<?= (int)$t['id'] ?>&month=<?= e($currentMonth) ?>" onclick="return confirm('Hapus transaksi ini?')" style="color:#ef4444; text-decoration:none; font-size:11px;">Hapus</a>
+                                            <a href="index.php?page=finance&action=delete_transaction&id=<?= (int)$t['id'] ?>&month=<?= e($currentMonth) ?>" data-confirm="Hapus transaksi ini?" data-confirm-title="Hapus Transaksi" data-confirm-label="Ya, Hapus" data-confirm-variant="danger" style="color:#ef4444; text-decoration:none; font-size:11px;">Hapus</a>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>

@@ -1393,3 +1393,54 @@
   background-color: var(--accent-danger);
 }
 
+/* ==========================================================================
+   15. CUSTOM CONFIRMATION MODAL & DANGER BUTTON
+   ========================================================================== */
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background-color: var(--accent-danger);
+  color: #ffffff;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn-danger:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  color: #ffffff;
+}
+
+.confirm-modal-card {
+  max-width: 420px;
+}
+
+.confirm-modal-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: var(--accent-danger-soft);
+  border: 1px solid var(--accent-danger-border);
+  color: var(--accent-danger);
+}
+
+.confirm-modal-icon.is-primary {
+  background-color: var(--accent-lime-soft);
+  border-color: var(--accent-lime-border);
+  color: var(--accent-lime);
+}
+
+

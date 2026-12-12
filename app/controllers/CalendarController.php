@@ -598,7 +598,7 @@ class CalendarController
                                     <?php endif; ?>
                                     <div style="margin-top:8px; display:flex; justify-content:flex-end; gap:8px;">
                                         <button type="button" onclick="editEvent(<?= htmlspecialchars(json_encode($ev), ENT_QUOTES, 'UTF-8') ?>)" style="background:none; border:none; color:#4f46e5; cursor:pointer; font-size:11px;">Edit</button>
-                                        <a href="index.php?page=calendar&action=delete_event&id=<?= (int)$ev['id'] ?>&date=<?= e($selectedDate) ?>" onclick="return confirm('Hapus agenda ini?')" style="color:#ef4444; text-decoration:none; font-size:11px;">Hapus</a>
+                                        <a href="index.php?page=calendar&action=delete_event&id=<?= (int)$ev['id'] ?>&date=<?= e($selectedDate) ?>" data-confirm="Hapus agenda ini?" data-confirm-title="Hapus Agenda" data-confirm-label="Ya, Hapus" data-confirm-variant="danger" style="color:#ef4444; text-decoration:none; font-size:11px;">Hapus</a>
                                     </div>
                                 </div>
                             <?php endforeach; ?>

@@ -381,7 +381,10 @@ $overdueTasks    = (int) ($counts['overdue'] ?? 0);
                   <a
                     href="index.php?page=tasks&action=delete&id=<?= (int) $task['id'] ?>"
                     class="btn-danger-ghost"
-                    onclick="return confirm('Hapus tugas \'<?= e($task['title']) ?>\' secara permanen?');"
+                    data-confirm="Apakah Anda yakin ingin menghapus tugas '<?= e($task['title']) ?>' secara permanen?"
+                    data-confirm-title="Hapus Tugas"
+                    data-confirm-label="Ya, Hapus"
+                    data-confirm-variant="danger"
                   >
                     Hapus
                   </a>

@@ -661,7 +661,7 @@ class TaskController
                                         </span>
                                     </td>
                                     <td style="padding: 14px 8px; text-align: right;">
-                                        <a href="index.php?page=tasks&action=delete&id=<?= (int)$task['id'] ?>" onclick="return confirm('Hapus tugas ini?')" style="color: #ef4444; text-decoration: none; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium);">
+                                        <a href="index.php?page=tasks&action=delete&id=<?= (int)$task['id'] ?>" data-confirm="Hapus tugas ini?" data-confirm-title="Hapus Tugas" data-confirm-label="Ya, Hapus" data-confirm-variant="danger" style="color: #ef4444; text-decoration: none; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium);">
                                             Hapus
                                         </a>
                                     </td>

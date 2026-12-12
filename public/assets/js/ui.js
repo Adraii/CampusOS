@@ -314,4 +314,155 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setTimeout(dismiss, 5500);
   }
+
+  // ==========================================================================
+  // 10. CUSTOM CONFIRMATION MODAL (GLOBAL DATA-CONFIRM INTERCEPTOR)
+  // ==========================================================================
+  const confirmModal = document.getElementById('campusos-confirm-modal');
+  const confirmTitleEl = document.getElementById('confirmModalTitle');
+  const confirmMessageEl = document.getElementById('confirmModalMessage');
+  const confirmIconEl = document.getElementById('confirmModalIcon');
+  const confirmOkBtn = document.getElementById('confirmModalConfirmBtn');
+  const confirmCancelBtn = document.getElementById('confirmModalCancelBtn');
+  const confirmCloseBtn = document.getElementById('confirmModalCloseBtn');
+
+  let pendingConfirmCallback = null;
+
+  function closeConfirmModal() {
+    if (!confirmModal) return;
+    pendingConfirmCallback = null;
+    closeModalElement(confirmModal);
+  }
+
+  function openConfirmModal(options, onConfirm) {
+    if (!confirmModal) {
+      if (typeof onConfirm === 'function') onConfirm();
+      return;
+    }
+
+    const variant = options.variant === 'primary' ? 'primary' : 'danger';
+    const title = options.title || (variant === 'primary' ? 'Konfirmasi Aksi' : 'Konfirmasi Hapus');
+    const label = options.label || (variant === 'primary' ? 'Ya, Lanjutkan' : 'Ya, Hapus');
+    const message = options.message || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+
+    if (confirmTitleEl) confirmTitleEl.textContent = title;
+    if (confirmMessageEl) confirmMessageEl.textContent = message;
+
+    if (confirmIconEl) {
+      confirmIconEl.classList.toggle('is-primary', variant === 'primary');
+    }
+
+    if (confirmOkBtn) {
+      confirmOkBtn.textContent = label;
+      confirmOkBtn.className = variant === 'primary' ? 'btn-lime' : 'btn-danger';
+    }
+
+    pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+
+    confirmModal.classList.add('is-open');
+    confirmModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+
+    setTimeout(() => {
+      if (variant === 'primary' && confirmOkBtn) {
+        confirmOkBtn.focus();
+      } else if (confirmCancelBtn) {
+        confirmCancelBtn.focus();
+      }
+    }, 50);
+  }
+
+  if (confirmOkBtn) {
+    confirmOkBtn.addEventListener('click', () => {
+      const callback = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof callback === 'function') {
+        callback();
+      }
+    });
+  }
+
+  if (confirmCancelBtn) {
+    confirmCancelBtn.addEventListener('click', closeConfirmModal);
+  }
+
+  if (confirmCloseBtn) {
+    confirmCloseBtn.addEventListener('click', closeConfirmModal);
+  }
+
+  if (confirmModal) {
+    confirmModal.addEventListener('click', (e) => {
+      if (e.target === confirmModal) {
+        pendingConfirmCallback = null;
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && confirmModal && confirmModal.classList.contains('is-open')) {
+      pendingConfirmCallback = null;
+    }
+  });
+
+  // Intercept klik pada tautan/tombol bertanda [data-confirm]
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('a[data-confirm], button[data-confirm], input[type="submit"][data-confirm]');
+    if (!trigger) return;
+
+    const message = trigger.getAttribute('data-confirm');
+    if (!message) return;
+
+    e.preventDefault();
+
+    const options = {
+      message: message,
+      title: trigger.getAttribute('data-confirm-title'),
+      label: trigger.getAttribute('data-confirm-label'),
+      variant: trigger.getAttribute('data-confirm-variant') || 'danger'
+    };
+
+    if (trigger.tagName === 'A') {
+      const targetHref = trigger.href;
+      const targetAttr = trigger.getAttribute('target');
+      openConfirmModal(options, () => {
+        if (targetAttr === '_blank') {
+          window.open(targetHref, '_blank', 'noopener');
+        } else {
+          window.location.href = targetHref;
+        }
+      });
+    } else {
+      const parentForm = trigger.closest('form');
+      if (parentForm) {
+        if (parentForm.reportValidity && !parentForm.reportValidity()) {
+          return;
+        }
+        openConfirmModal(options, () => {
+          HTMLFormElement.prototype.submit.call(parentForm);
+        });
+      }
+    }
+  });
+
+  // Intercept submit pada <form data-confirm="...">
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!form || !form.matches || !form.matches('form[data-confirm]')) return;
+
+    const message = form.getAttribute('data-confirm');
+    if (!message) return;
+
+    e.preventDefault();
+
+    const options = {
+      message: message,
+      title: form.getAttribute('data-confirm-title'),
+      label: form.getAttribute('data-confirm-label'),
+      variant: form.getAttribute('data-confirm-variant') || 'danger'
+    };
+
+    openConfirmModal(options, () => {
+      HTMLFormElement.prototype.submit.call(form);
+    });
+  });
 });
