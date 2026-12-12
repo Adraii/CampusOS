@@ -25,6 +25,13 @@ if ($page === 'login') {
     exit;
 }
 
+if ($page === 'register') {
+    require_once __DIR__ . '/../app/controllers/AuthController.php';
+    $authController = new AuthController();
+    $authController->register();
+    exit;
+}
+
 if ($page === 'logout') {
     require_once __DIR__ . '/../app/controllers/AuthController.php';
     $authController = new AuthController();

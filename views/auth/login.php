@@ -189,6 +189,11 @@ $flash = getFlash();
         Email: <code>mahasiswa@campusos.test</code><br>
         Password: <code>password123</code>
       </div>
+
+      <div style="text-align: center; font-size: var(--font-size-sm); color: var(--text-secondary); border-top: 1px solid var(--border-subtle); padding-top: var(--space-4);">
+        Belum punya akun?
+        <a href="index.php?page=register" style="color: var(--accent-lime); font-weight: var(--font-weight-semibold); text-decoration: none;">Daftar di sini</a>
+      </div>
     </div>
   </div>
 </body>
