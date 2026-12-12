@@ -5,6 +5,7 @@
  * Sinkronisasi visual dengan Artboard 1 di docs/CampusOS-Dashboard.figcraft
  */
 
+$totalSks = (int) ($totalSks ?? 0);
 $todaySchedules = $todaySchedules ?? [];
 $urgentTasks = $urgentTasks ?? [];
 $plannerRecommendations = $plannerRecommendations ?? [];
@@ -64,7 +65,7 @@ $topUrgentTask = $urgentTasks[0] ?? null;
         </svg>
       </span>
     </div>
-    <div class="kpi-value">21 SKS</div>
+    <div class="kpi-value"><?= (int) $totalSks ?> SKS</div>
     <div class="kpi-footer">
       <span class="pill pill-lime">Semester <?= e($user['semester'] ?? 3) ?> Aktif</span>
       <span><?= count($todaySchedules) ?> kuliah hari ini</span>

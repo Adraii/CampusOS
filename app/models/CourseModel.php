@@ -41,6 +41,32 @@ class CourseModel
     }
 
     /**
+     * Menghitung total SKS mata kuliah milik pengguna aktif
+     *
+     * @param int $userId
+     * @return int
+     */
+    public function getTotalCreditsByUserId(int $userId): int
+    {
+        if (!$this->db) {
+            return 0;
+        }
+
+        try {
+            $stmt = $this->db->prepare("
+                SELECT COALESCE(SUM(credits), 0) AS total_sks
+                FROM courses
+                WHERE user_id = :user_id
+            ");
+            $stmt->execute([':user_id' => $userId]);
+            return (int) $stmt->fetchColumn();
+        } catch (\PDOException $e) {
+            error_log("CourseModel::getTotalCreditsByUserId Error: " . $e->getMessage());
+            return 0;
+        }
+    }
+
+    /**
      * Mengambil satu mata kuliah berdasarkan ID dan user_id
      *
      * @param int $id

@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../helpers/auth.php';
 require_once __DIR__ . '/../helpers/view.php';
+require_once __DIR__ . '/../models/CourseModel.php';
 require_once __DIR__ . '/../models/ScheduleModel.php';
 require_once __DIR__ . '/../models/EventModel.php';
 require_once __DIR__ . '/../models/TaskModel.php';
@@ -16,6 +17,7 @@ require_once __DIR__ . '/../services/FinanceService.php';
 class DashboardController
 {
     private ?PDO $db;
+    private CourseModel $courseModel;
     private ScheduleModel $scheduleModel;
     private EventModel $eventModel;
     private TaskModel $taskModel;
@@ -26,6 +28,7 @@ class DashboardController
     public function __construct(?PDO $db = null)
     {
         $this->db = $db ?? getDBConnection();
+        $this->courseModel = new CourseModel($this->db);
         $this->scheduleModel = new ScheduleModel($this->db);
         $this->eventModel = new EventModel($this->db);
         $this->taskModel = new TaskModel($this->db);
@@ -42,7 +45,8 @@ class DashboardController
         requireLogin();
         $userId = currentUserId();
 
-        // 1. Jadwal Kuliah Hari Ini (PHP date('N'): 1=Senin s/d 7=Minggu)
+        // 1. Total SKS & Jadwal Kuliah Hari Ini (PHP date('N'): 1=Senin s/d 7=Minggu)
+        $totalSks = $this->courseModel->getTotalCreditsByUserId($userId);
         $dayOfWeek = (int) date('N');
         $allWeeklySchedules = $this->scheduleModel->getWeeklySchedules($userId) ?: [];
         $todaySchedules = array_values(array_filter($allWeeklySchedules, function ($s) use ($dayOfWeek) {
@@ -70,6 +74,7 @@ class DashboardController
         $viewData = [
             'pageTitle'              => 'Dashboard Overview — CampusOS',
             'user'                   => currentUser(),
+            'totalSks'               => $totalSks,
             'todaySchedules'         => $todaySchedules,
             'todayEvents'            => $todayEvents,
             'urgentTasks'            => $urgentTasks,
