@@ -119,6 +119,19 @@ Mahasiswa perguruan tinggi menghadapi tantangan multidimensi dalam menjalani keh
   - **Status Peringatan Defisit:** Otomatis mendeteksi status **Aman** (*Safe*), **Waspada** (*Near Limit*), atau **Kritis/Defisit** (*Over Budget*) lengkap dengan pesan rekomendasi finansial dalam bahasa Indonesia.
 - **Distribusi Kategori Pengeluaran:** Ringkasan persentase dan nominal pengeluaran per kategori untuk evaluasi alokasi dana mahasiswa.
 
+## Tampilan Aplikasi (Screenshots)
+
+| Dashboard Overview | Jadwal Kuliah & Akademik |
+| :---: | :---: |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Jadwal Kuliah](docs/screenshots/schedule.png) |
+
+| Smart Planner | Keuangan Pribadi |
+| :---: | :---: |
+| ![Smart Planner](docs/screenshots/planner.png) | ![Keuangan Pribadi](docs/screenshots/finance.png) |
+
+## Entity-Relationship Diagram (ERD)
+![ERD CampusOS](docs/erd.png)
+
 ---
 
 ## 🛠️ Arsitektur & Tech Stack
