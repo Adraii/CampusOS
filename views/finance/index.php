@@ -383,7 +383,7 @@ $budgetBarClass = $isOverBudget ? 'is-danger' : ($isNearLimit ? 'is-warning' : '
           </div>
           <div class="form-group">
             <label for="createTxAmount" class="form-label">Nominal (Rp) *</label>
-            <input type="number" id="createTxAmount" name="amount" class="form-input" min="100" step="500" placeholder="Contoh: 25000" required>
+            <input type="number" id="createTxAmount" name="amount" class="form-input" min="1" step="1" placeholder="Contoh: 25000" required>
           </div>
         </div>
 
@@ -438,7 +438,7 @@ $budgetBarClass = $isOverBudget ? 'is-danger' : ($isNearLimit ? 'is-warning' : '
           </div>
           <div class="form-group">
             <label for="editTxAmount" class="form-label">Nominal (Rp) *</label>
-            <input type="number" id="editTxAmount" name="amount" class="form-input" min="100" step="500" required>
+            <input type="number" id="editTxAmount" name="amount" class="form-input" min="1" step="1" required>
           </div>
         </div>
 
@@ -479,8 +479,8 @@ $budgetBarClass = $isOverBudget ? 'is-danger' : ($isNearLimit ? 'is-warning' : '
             id="budgetLimitInput"
             name="monthly_limit"
             class="form-input"
-            min="0"
-            step="50000"
+            min="1"
+            step="1"
             value="<?= (int) $monthlyLimit ?>"
             required
           >
