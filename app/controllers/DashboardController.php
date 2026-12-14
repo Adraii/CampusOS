@@ -75,6 +75,7 @@ class DashboardController
             'pageTitle'              => 'Dashboard Overview — CampusOS',
             'user'                   => currentUser(),
             'totalSks'               => $totalSks,
+            'weeklySchedules'        => $allWeeklySchedules,
             'todaySchedules'         => $todaySchedules,
             'todayEvents'            => $todayEvents,
             'urgentTasks'            => $urgentTasks,

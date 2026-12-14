@@ -296,15 +296,24 @@ class FinanceController
             exit;
         }
 
-        // Ambil seluruh transaksi milik pengguna yang sedang login (terisolasi user_id)
-        $transactions = $this->financeModel->getTransactionsByUser($userId) ?: [];
+        $month = trim($_GET['month'] ?? '');
+        $filters = [];
+        if (preg_match('/^\d{4}-\d{2}$/', $month)) {
+            $filters['month'] = $month;
+        } else {
+            $month = '';
+        }
+
+        // Ambil transaksi milik pengguna yang sedang login (terfilter bulan jika tersedia & terisolasi user_id)
+        $transactions = $this->financeModel->getTransactionsByUser($userId, $filters) ?: [];
 
         // Bersihkan output buffer jika ada agar tidak ada karakter/HTML yang ikut tercetak
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
 
-        $filename = 'laporan-keuangan-campusos-' . date('Y-m-d') . '.csv';
+        $filenameSuffix = $month !== '' ? $month : date('Y-m-d');
+        $filename = 'laporan-keuangan-campusos-' . $filenameSuffix . '.csv';
 
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');

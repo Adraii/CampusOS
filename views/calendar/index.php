@@ -39,10 +39,10 @@ $firstDayOfWeek = (int) date('N', strtotime($startDate));
 $blankDaysCount = $firstDayOfWeek - 1;
 
 $categoryLabels = [
-    'academic'     => 'Akademik',
-    'organization' => 'Organisasi',
-    'personal'     => 'Pribadi',
-    'exam'         => 'Ujian',
+    'personal'      => 'Pribadi',
+    'organization'  => 'Organisasi',
+    'study_session' => 'Sesi Belajar',
+    'exam'          => 'Ujian',
 ];
 ?>
 
@@ -313,9 +313,9 @@ $categoryLabels = [
           <div class="form-group">
             <label for="createEventCategory" class="form-label">Kategori *</label>
             <select id="createEventCategory" name="category" class="form-select">
-              <option value="academic">Akademik</option>
-              <option value="organization">Organisasi</option>
               <option value="personal" selected>Pribadi</option>
+              <option value="organization">Organisasi</option>
+              <option value="study_session">Sesi Belajar</option>
               <option value="exam">Ujian</option>
             </select>
           </div>
@@ -380,9 +380,9 @@ $categoryLabels = [
           <div class="form-group">
             <label for="editEventCategory" class="form-label">Kategori *</label>
             <select id="editEventCategory" name="category" class="form-select">
-              <option value="academic">Akademik</option>
-              <option value="organization">Organisasi</option>
               <option value="personal">Pribadi</option>
+              <option value="organization">Organisasi</option>
+              <option value="study_session">Sesi Belajar</option>
               <option value="exam">Ujian</option>
             </select>
           </div>

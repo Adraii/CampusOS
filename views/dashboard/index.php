@@ -6,8 +6,10 @@
  */
 
 $totalSks = (int) ($totalSks ?? 0);
+$weeklySchedules = $weeklySchedules ?? [];
 $todaySchedules = $todaySchedules ?? [];
 $urgentTasks = $urgentTasks ?? [];
+$taskCounts = $taskCounts ?? [];
 $plannerRecommendations = $plannerRecommendations ?? [];
 $walletSummary = $walletSummary ?? [
     'monthlyBudget'   => 1500000.0,
@@ -17,7 +19,9 @@ $walletSummary = $walletSummary ?? [
     'statusBadge'     => 'success',
 ];
 
-$activeTaskCount = count($urgentTasks);
+$activeTaskCount = (isset($taskCounts['pending']) || isset($taskCounts['in_progress']))
+    ? ((int) ($taskCounts['pending'] ?? 0) + (int) ($taskCounts['in_progress'] ?? 0))
+    : count($urgentTasks);
 $highPriorityCount = 0;
 $totalEstimatedHours = 0.0;
 foreach ($urgentTasks as $t) {
@@ -34,16 +38,69 @@ $percentRemaining = max(0, min(100, 100 - $percentUsed));
 $budgetStatus = $walletSummary['statusBadge'] ?? 'success';
 $budgetStatusLabel = $budgetStatus === 'danger' ? 'Kritis' : ($budgetStatus === 'warning' ? 'Waspada' : 'Aman');
 
-// Data grafik mingguan bersih (Sen-Min)
-$weeklyStudyBars = [
-    ['short' => 'Sen', 'full' => 'Senin',  'hours' => 3.5, 'pct' => 54, 'tone' => 'muted'],
-    ['short' => 'Sel', 'full' => 'Selasa', 'hours' => 5.0, 'pct' => 76, 'tone' => 'lime'],
-    ['short' => 'Rab', 'full' => 'Rabu',   'hours' => 6.2, 'pct' => 94, 'tone' => 'lime', 'active' => true],
-    ['short' => 'Kam', 'full' => 'Kamis',  'hours' => 4.0, 'pct' => 62, 'tone' => 'muted'],
-    ['short' => 'Jum', 'full' => 'Jumat',  'hours' => 2.8, 'pct' => 44, 'tone' => 'orange'],
-    ['short' => 'Sab', 'full' => 'Sabtu',  'hours' => 4.5, 'pct' => 68, 'tone' => 'muted'],
-    ['short' => 'Min', 'full' => 'Minggu', 'hours' => 5.4, 'pct' => 82, 'tone' => 'lime'],
+// Data grafik mingguan dinamis (Sen-Min) dari durasi jadwal kuliah mingguan
+$dayMeta = [
+    1 => ['short' => 'Sen', 'full' => 'Senin'],
+    2 => ['short' => 'Sel', 'full' => 'Selasa'],
+    3 => ['short' => 'Rab', 'full' => 'Rabu'],
+    4 => ['short' => 'Kam', 'full' => 'Kamis'],
+    5 => ['short' => 'Jum', 'full' => 'Jumat'],
+    6 => ['short' => 'Sab', 'full' => 'Sabtu'],
+    7 => ['short' => 'Min', 'full' => 'Minggu'],
 ];
+$dayHours = [1 => 0.0, 2 => 0.0, 3 => 0.0, 4 => 0.0, 5 => 0.0, 6 => 0.0, 7 => 0.0];
+$schedulesForChart = !empty($weeklySchedules) ? $weeklySchedules : $todaySchedules;
+
+foreach ($schedulesForChart as $sched) {
+    $dow = (int) ($sched['day_of_week'] ?? date('N'));
+    if ($dow >= 1 && $dow <= 7 && !empty($sched['start_time']) && !empty($sched['end_time'])) {
+        $startTs = strtotime('1970-01-01 ' . $sched['start_time']);
+        $endTs   = strtotime('1970-01-01 ' . $sched['end_time']);
+        if ($startTs !== false && $endTs !== false && $endTs > $startTs) {
+            $dayHours[$dow] += ($endTs - $startTs) / 3600;
+        }
+    }
+}
+
+$todayDow = (int) date('N');
+$totalWeeklyScheduleHours = array_sum($dayHours);
+$weeklyStudyBars = [];
+
+if ($totalWeeklyScheduleHours > 0) {
+    $maxDayHours = max(1.0, max($dayHours));
+    foreach ($dayMeta as $dow => $meta) {
+        $hrs = round($dayHours[$dow], 1);
+        $pct = $hrs > 0 ? max(22, min(94, (int) round(($hrs / $maxDayHours) * 94))) : 10;
+        $tone = $hrs >= 5.0 ? 'orange' : ($hrs > 0 ? 'lime' : 'muted');
+        $weeklyStudyBars[] = [
+            'short'  => $meta['short'],
+            'full'   => $meta['full'],
+            'hours'  => $hrs,
+            'pct'    => $pct,
+            'tone'   => $tone,
+            'active' => ($dow === $todayDow),
+        ];
+    }
+} else {
+    // Fallback proporsional apabila belum ada jadwal kuliah yang tersimpan
+    $weeklyStudyBars = [
+        ['short' => 'Sen', 'full' => 'Senin',  'hours' => 0.0, 'pct' => 24, 'tone' => 'muted', 'active' => ($todayDow === 1)],
+        ['short' => 'Sel', 'full' => 'Selasa', 'hours' => 0.0, 'pct' => 36, 'tone' => 'muted', 'active' => ($todayDow === 2)],
+        ['short' => 'Rab', 'full' => 'Rabu',   'hours' => 0.0, 'pct' => 44, 'tone' => 'muted', 'active' => ($todayDow === 3)],
+        ['short' => 'Kam', 'full' => 'Kamis',  'hours' => 0.0, 'pct' => 32, 'tone' => 'muted', 'active' => ($todayDow === 4)],
+        ['short' => 'Jum', 'full' => 'Jumat',  'hours' => 0.0, 'pct' => 28, 'tone' => 'muted', 'active' => ($todayDow === 5)],
+        ['short' => 'Sab', 'full' => 'Sabtu',  'hours' => 0.0, 'pct' => 18, 'tone' => 'muted', 'active' => ($todayDow === 6)],
+        ['short' => 'Min', 'full' => 'Minggu', 'hours' => 0.0, 'pct' => 14, 'tone' => 'muted', 'active' => ($todayDow === 7)],
+    ];
+}
+
+$activeBarSummary = $weeklyStudyBars[0];
+foreach ($weeklyStudyBars as $barItem) {
+    if (!empty($barItem['active'])) {
+        $activeBarSummary = $barItem;
+        break;
+    }
+}
 
 // Ambil 1 rekomendasi utama untuk preview di Dashboard
 $topRec = $plannerRecommendations[0] ?? null;
@@ -140,7 +197,7 @@ $topUrgentTask = $urgentTasks[0] ?? null;
     <div class="card-header-row">
       <div class="card-heading-group">
         <h2 class="card-heading-title">Beban Belajar Mingguan</h2>
-        <span class="card-growth-tag" id="chartActiveSummary">Rabu: 6.2 jam sesi belajar &amp; kuliah</span>
+        <span class="card-growth-tag" id="chartActiveSummary"><?= e($activeBarSummary['full']) ?>: <?= e($activeBarSummary['hours']) ?> jam sesi belajar &amp; kuliah</span>
       </div>
       <span class="pill pill-neutral">7 Hari Terakhir</span>
     </div>

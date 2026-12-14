@@ -36,7 +36,7 @@ VALUES (
     1,
     'Demo Mahasiswa',
     'mahasiswa@campusos.test',
-    '$2y$10$7q5Qe06Z3y0kE2l8fFhHleP3K3jT7/X8xG5oD6dE8jQ8bN4aB9Z1y',
+    '$2y$10$dKZsSH5tRizJM77shjI9deTYv9QIKvbnz7AE7/054Hd5J/59BbJMa',
     3,
     NOW()
 );

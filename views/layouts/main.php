@@ -21,10 +21,26 @@ if (empty($userInitials)) {
     $userInitials = 'M';
 }
 
+$hariIndo = [
+    'Sunday'    => 'Minggu',
+    'Monday'    => 'Senin',
+    'Tuesday'   => 'Selasa',
+    'Wednesday' => 'Rabu',
+    'Thursday'  => 'Kamis',
+    'Friday'    => 'Jumat',
+    'Saturday'  => 'Sabtu',
+];
+$bulanIndo = [
+    1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+    5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+    9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+];
+$tanggalHariIniIndo = ($hariIndo[date('l')] ?? date('l')) . ', ' . date('j') . ' ' . ($bulanIndo[(int) date('n')] ?? date('F')) . ' ' . date('Y');
+
 $pageHeadings = [
     'dashboard' => [
         'title'    => 'Selamat datang kembali, ' . ($user['name'] ?? 'Mahasiswa'),
-        'subtitle' => date('l, d F Y') . ' • Ringkasan perkuliahan, tugas, dan keuanganmu hari ini',
+        'subtitle' => $tanggalHariIniIndo . ' • Ringkasan perkuliahan, tugas, dan keuanganmu hari ini',
     ],
     'academic'  => [
         'title'    => 'Jadwal Kuliah & Mata Kuliah',

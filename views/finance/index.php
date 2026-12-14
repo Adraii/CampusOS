@@ -181,7 +181,7 @@ $budgetBarClass = $isOverBudget ? 'is-danger' : ($isNearLimit ? 'is-warning' : '
   </form>
 
   <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-    <a href="index.php?page=finance&action=export_csv" class="btn-secondary">
+    <a href="index.php?page=finance&action=export_csv&month=<?= e($currentMonth) ?>" class="btn-secondary">
       <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
         <polyline points="7 10 12 15 17 10"></polyline>
