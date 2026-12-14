@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CampusOS — Aplikasi Asisten Mahasiswa Berbasis Web dengan Integrasi Manajemen Akademik, Smart Planner Deterministik, dan Pengelolaan Keuangan Pribadi.">
+  <title>CampusOS — Web-Based Student Assistant</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('campusos-portal-theme') || localStorage.getItem('campusos-theme');
+        document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
+  <style>
+    :root,
+    [data-theme="dark"] {
+      --bg-canvas: #0B0D0E;
+      --bg-surface: #111317;
+      --bg-card: #16191E;
+      --bg-card-hover: #1C2128;
+      --border-subtle: #242933;
+      --border-strong: #323946;
+      --text-primary: #F3F4F6;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      --text-on-accent: #0B0D0E;
+      --accent-lime: #C8F538;
+      --accent-lime-hover: #D6FA5C;
+      --accent-lime-soft: #1F2A16;
+      --accent-lime-border: rgba(200, 245, 56, 0.28);
+      --accent-lime-readable: #C8F538;
+      --accent-orange: #FB923C;
+      --accent-orange-soft: #2D1F14;
+      --accent-orange-border: rgba(251, 146, 60, 0.3);
+      --accent-cyan: #38BDF8;
+      --accent-cyan-soft: #122634;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.4);
+      --shadow-glow-lime: 0 0 28px rgba(200, 245, 56, 0.16);
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #F4F6F8;
+      --bg-surface: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F8FAFC;
+      --border-subtle: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --text-on-accent: #0F172A;
+      --accent-lime: #84CC16;
+      --accent-lime-hover: #65A30D;
+      --accent-lime-soft: #ECFCCB;
+      --accent-lime-border: rgba(132, 204, 22, 0.38);
+      --accent-lime-readable: #3F6212;
+      --accent-orange: #EA580C;
+      --accent-orange-soft: #FFEDD5;
+      --accent-orange-border: rgba(234, 88, 12, 0.35);
+      --accent-cyan: #0284C7;
+      --accent-cyan-soft: #E0F2FE;
+      --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --shadow-glow-lime: 0 0 22px rgba(132, 204, 22, 0.22);
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 280ms ease, color 280ms ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .portal-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 280ms ease, border-color 280ms ease;
+    }
+
+    .portal-header-inner {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: var(--accent-lime);
+      color: var(--text-on-accent);
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-glow-lime);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-lime-readable);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-lime {
+      background-color: var(--accent-lime);
+      color: var(--text-on-accent);
+    }
+
+    .btn-lime:hover {
+      background-color: var(--accent-lime-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .theme-btn .icon-sun { display: inline-block; color: var(--accent-orange); }
+    .theme-btn .icon-moon { display: none; color: var(--accent-cyan); }
+    [data-theme="light"] .theme-btn .icon-sun { display: none; }
+    [data-theme="light"] .theme-btn .icon-moon { display: inline-block; }
+
+    .ui-icon {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Sections */
+    main {
+      padding: 40px 0 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    .pill-lime {
+      background-color: var(--accent-lime-soft);
+      border-color: var(--accent-lime-border);
+      color: var(--accent-lime-readable);
+    }
+
+    .pill-orange {
+      background-color: var(--accent-orange-soft);
+      border-color: var(--accent-orange-border);
+      color: var(--accent-orange);
+    }
+
+    /* Hero Bento */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .bento-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      transition: background-color 280ms ease, border-color 200ms ease, transform 200ms ease;
+    }
+
+    .hero-main {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      background-image: radial-gradient(circle at 100% 0%, var(--accent-lime-soft), transparent 48%);
+    }
+
+    .hero-title {
+      font-size: clamp(1.85rem, 3.3vw, 2.65rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-top: 14px;
+    }
+
+    .hero-title span {
+      color: var(--accent-lime-readable);
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-top: 14px;
+      max-width: 62ch;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .hero-meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .hero-meta-strip strong {
+      color: var(--text-primary);
+    }
+
+    /* Demo Credentials Card */
+    .demo-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .demo-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 10px;
+    }
+
+    .demo-sub {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .cred-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cred-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cred-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .cred-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      padding: 6px 11px;
+      border-radius: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent-lime);
+      color: var(--accent-lime-readable);
+    }
+
+    .copy-btn.is-copied {
+      background-color: var(--accent-lime-soft);
+      border-color: var(--accent-lime-border);
+      color: var(--accent-lime-readable);
+    }
+
+    .demo-note {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--accent-lime-border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+    }
+
+    .section-sub {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* 6 Modules Grid */
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .module-card {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .module-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .module-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background-color: var(--accent-lime-soft);
+      border: 1px solid var(--accent-lime-border);
+      color: var(--accent-lime-readable);
+      display: grid;
+      place-items: center;
+    }
+
+    .module-icon.is-orange {
+      background-color: var(--accent-orange-soft);
+      border-color: var(--accent-orange-border);
+      color: var(--accent-orange);
+    }
+
+    .module-icon.is-cyan {
+      background-color: var(--accent-cyan-soft);
+      border-color: rgba(56, 189, 248, 0.32);
+      color: var(--accent-cyan);
+    }
+
+    .module-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .module-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .gallery-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gallery-card.is-wide {
+      grid-column: 1 / -1;
+    }
+
+    .gallery-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      cursor: zoom-in;
+      display: block;
+    }
+
+    .gallery-card.is-wide .gallery-thumb {
+      aspect-ratio: 16 / 8;
+    }
+
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 240ms ease;
+    }
+
+    .gallery-card.is-wide .gallery-thumb img {
+      object-fit: contain;
+      background-color: #ffffff;
+    }
+
+    .gallery-thumb:hover img {
+      transform: scale(1.02);
+    }
+
+    .gallery-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-caption strong {
+      font-size: 0.94rem;
+    }
+
+    .gallery-caption span {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* Team & Footer */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .team-card {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .team-role {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-lime-readable);
+    }
+
+    .team-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .team-focus {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .portal-footer {
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      padding: 28px 0;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .portal-footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background-color: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.is-open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      max-width: 1100px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .lightbox-inner img {
+      max-width: 100%;
+      max-height: 82vh;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+    }
+
+    .lightbox-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #F3F4F6;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .modules-grid,
+      .team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .modules-grid,
+      .gallery-grid,
+      .team-grid {
+        grid-template-columns: 1fr;
+      }
+      .bento-card {
+        padding: 20px;
+      }
+      .header-actions .btn-lime span {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="portal-header">
+    <div class="container portal-header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span class="brand-text">
+          <span class="brand-name">CampusOS</span>
+          <span class="brand-sub">Web-Based Student Assistant</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi Portal">
+        <a href="#akun-demo">Akun Demo</a>
+        <a href="#modul">6 Modul Utama</a>
+        <a href="#galeri">Galeri UI &amp; ERD</a>
+        <a href="#tim">Tim Pengembang</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-sm theme-btn" id="themeToggleBtn" aria-label="Ganti Tema">
+          <svg class="ui-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="ui-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span>Tema</span>
+        </button>
+
+        <a
+          href="https://dash.infinityfree.com/accounts/if0_43694131/domains/campusos.infinityfree.me"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-lime btn-sm"
+        >
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          <span>Aplikasi Live</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- HERO & DEMO CREDENTIALS -->
+    <section class="hero-grid" aria-label="Pengenalan CampusOS dan Akses Live">
+      <article class="bento-card hero-main">
+        <div>
+          <span class="pill pill-lime">PHP 8.1+ Native MVC • MySQL PDO • Dual Theme Bento</span>
+          <h1 class="hero-title">
+            CampusOS — <span>Web-Based Student Assistant</span>
+          </h1>
+          <p class="hero-desc">
+            Aplikasi asisten mahasiswa terpadu yang menyatukan manajemen jadwal perkuliahan, kalender kegiatan anti-bentrok, Smart Planner deterministik berbasis skor urgensi, dan pengendalian anggaran keuangan pribadi dalam satu kanvas produktivitas.
+          </p>
+        </div>
+
+        <div class="hero-cta-row">
+          <a
+            href="https://dash.infinityfree.com/accounts/if0_43694131/domains/campusos.infinityfree.me"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-lime"
+          >
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>Buka Aplikasi Live (PHP + MySQL)</span>
+          </a>
+
+          <a
+            href="https://github.com/Adraii/CampusOS"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+            </svg>
+            <span>Lihat Repositori GitHub</span>
+          </a>
+        </div>
+
+        <div class="hero-meta-strip">
+          <span><strong>Arsitektur:</strong> Pure PHP MVC + Service Layer</span>
+          <span><strong>Keamanan:</strong> PDO Prepared Statements &amp; Isolasi <code>user_id</code></span>
+          <span><strong>Portal Statis:</strong> GitHub Pages Showcase</span>
+        </div>
+      </article>
+
+      <aside class="bento-card demo-card" id="akun-demo" aria-label="Kredensial Akun Demo">
+        <div>
+          <span class="pill pill-orange">Siap Uji Langsung</span>
+          <h2 class="demo-title">Akun Demo Mahasiswa</h2>
+          <p class="demo-sub">Salin kredensial di bawah ini untuk langsung mencoba seluruh fitur pada aplikasi live PHP + MySQL.</p>
+        </div>
+
+        <div class="cred-list">
+          <div class="cred-box">
+            <div>
+              <span class="cred-label">Alamat Email</span>
+              <span class="cred-value" id="demoEmailVal">mahasiswa@campusos.test</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy-target="demoEmailVal">
+              <span>Copy</span>
+            </button>
+          </div>
+
+          <div class="cred-box">
+            <div>
+              <span class="cred-label">Kata Sandi</span>
+              <span class="cred-value" id="demoPassVal">password123</span>
+            </div>
+            <button type="button" class="copy-btn" data-copy-target="demoPassVal">
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="demo-note">
+          <strong>Catatan Pengujian:</strong> GitHub Pages hanya melayani portal statis ini. Klik tombol <em>Buka Aplikasi Live (PHP + MySQL)</em> untuk menjalankan sesi interaktif lengkap dengan database MySQL.
+        </div>
+      </aside>
+    </section>
+
+    <!-- 6 MODUL UTAMA -->
+    <section id="modul" aria-label="Ringkasan 6 Modul Utama">
+      <div class="section-head">
+        <div>
+          <span class="pill pill-lime">Ekosistem Terintegrasi</span>
+          <h2 class="section-title">6 Modul Utama CampusOS</h2>
+          <p class="section-sub">Dirancang deterministik, bebas konflik jadwal, dan ramah mahasiswa.</p>
+        </div>
+      </div>
+
+      <div class="modules-grid">
+        <article class="bento-card module-card">
+          <div class="module-icon" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+              <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+              <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+            </svg>
+          </div>
+          <h3 class="module-title">1. Dashboard Bento Grid</h3>
+          <p class="module-desc">Agregasi real-time total SKS aktif, jumlah tugas berjalan, grafik beban kuliah Senin–Minggu, jadwal hari ini, serta dukungan Dark &amp; Light Mode (<em>Circular Reveal</em>).</p>
+        </article>
+
+        <article class="bento-card module-card">
+          <div class="module-icon is-cyan" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <h3 class="module-title">2. Akademik &amp; Deteksi Bentrok</h3>
+          <p class="module-desc">Manajemen katalog mata kuliah (SKS, dosen, warna label) dan matriks jadwal mingguan dengan validasi otomatis irisan waktu oleh <code>ConflictService</code>.</p>
+        </article>
+
+        <article class="bento-card module-card">
+          <div class="module-icon is-orange" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <h3 class="module-title">3. Kalender Terpadu</h3>
+          <p class="module-desc">Matriks kalender bulanan yang menyatukan kuliah tetap, agenda organisasi/pribadi, dan tenggat tugas dalam satu panel harian tervalidasi anti-bentrok.</p>
+        </article>
+
+        <article class="bento-card module-card">
+          <div class="module-icon" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <h3 class="module-title">4. Tugas &amp; Smart Planner</h3>
+          <p class="module-desc">Mesin rule-based deterministik yang menghitung skor urgensi tugas dan mencarikan celah waktu kosong tanpa pernah menimpa jadwal kuliah tetap.</p>
+        </article>
+
+        <article class="bento-card module-card">
+          <div class="module-icon is-orange" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </div>
+          <h3 class="module-title">5. Keuangan &amp; Burn Rate</h3>
+          <p class="module-desc">Pencatatan arus kas mahasiswa, target pagu bulanan, kalkulasi rata-rata pengeluaran harian, proyeksi saldo akhir bulan, serta fitur Export CSV UTF-8 BOM.</p>
+        </article>
+
+        <article class="bento-card module-card">
+          <div class="module-icon is-cyan" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <h3 class="module-title">6. Onboarding Tour Interaktif</h3>
+          <p class="module-desc">Tur panduan 4 langkah dengan sorotan spotlight otomatis bagi pengguna baru (data kosong) serta tombol akses ulang <code>? Panduan</code> di topbar.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- GALERI TANGKAPAN LAYAR & ERD -->
+    <section id="galeri" aria-label="Galeri Tangkapan Layar dan ERD">
+      <div class="section-head">
+        <div>
+          <span class="pill pill-orange">Pratinjau Antarmuka &amp; Skema</span>
+          <h2 class="section-title">Galeri Tangkapan Layar &amp; ERD</h2>
+          <p class="section-sub">Klik gambar mana saja untuk memperbesar pratinjau aplikasi dan arsitektur tabel.</p>
+        </div>
+      </div>
+
+      <div class="gallery-grid">
+        <article class="bento-card gallery-card">
+          <button type="button" class="gallery-thumb" data-lightbox-src="./screenshots/dashboard.png" data-lightbox-caption="Dashboard Bento Overview — KPI Dinamis, Grafik Mingguan &amp; Jadwal Hari Ini">
+            <img src="./screenshots/dashboard.png" alt="Tangkapan layar Dashboard Bento Overview CampusOS" loading="lazy">
+          </button>
+          <div class="gallery-caption">
+            <strong>Dashboard Overview</strong>
+            <span>KPI SKS, Tugas, Anggaran &amp; Timeline</span>
+          </div>
+        </article>
+
+        <article class="bento-card gallery-card">
+          <button type="button" class="gallery-thumb" data-lightbox-src="./screenshots/schedule.png" data-lightbox-caption="Manajemen Akademik &amp; Jadwal Perkuliahan Tetap (Senin – Minggu)">
+            <img src="./screenshots/schedule.png" alt="Tangkapan layar Manajemen Akademik dan Jadwal Kuliah CampusOS" loading="lazy">
+          </button>
+          <div class="gallery-caption">
+            <strong>Akademik &amp; Jadwal Kuliah</strong>
+            <span>Katalog MK &amp; Matriks Anti-Bentrok</span>
+          </div>
+        </article>
+
+        <article class="bento-card gallery-card">
+          <button type="button" class="gallery-thumb" data-lightbox-src="./screenshots/planner.png" data-lightbox-caption="Smart Planner Deterministik — Rekomendasi Slot Belajar Mandiri">
+            <img src="./screenshots/planner.png" alt="Tangkapan layar Smart Planner CampusOS" loading="lazy">
+          </button>
+          <div class="gallery-caption">
+            <strong>Smart Planner Deterministik</strong>
+            <span>Alokasi Celah Waktu &amp; Skor Urgensi</span>
+          </div>
+        </article>
+
+        <article class="bento-card gallery-card">
+          <button type="button" class="gallery-thumb" data-lightbox-src="./screenshots/finance.png" data-lightbox-caption="Keuangan Pribadi Mahasiswa — Burn Rate, Proyeksi &amp; Export CSV">
+            <img src="./screenshots/finance.png" alt="Tangkapan layar Pengelolaan Keuangan Pribadi CampusOS" loading="lazy">
+          </button>
+          <div class="gallery-caption">
+            <strong>Keuangan &amp; Burn Rate</strong>
+            <span>Pagu Anggaran, Kategori &amp; Proyeksi</span>
+          </div>
+        </article>
+
+        <article class="bento-card gallery-card is-wide">
+          <button type="button" class="gallery-thumb" data-lightbox-src="./erd.png" data-lightbox-caption="Entity Relationship Diagram (ERD) — 8 Tabel Relasional MySQL InnoDB">
+            <img src="./erd.png" alt="Diagram Relasi Entitas Database MySQL CampusOS" loading="lazy">
+          </button>
+          <div class="gallery-caption">
+            <strong>Entity Relationship Diagram (ERD) — 8 Tabel Relasional</strong>
+            <span>users • courses • class_schedules • events • tasks • transactions • budget_settings • planning_preferences</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TIM PENGEMBANG & DOSEN PENGAMPU -->
+    <section id="tim" aria-label="Tim Pengembang dan Dosen Pengampu">
+      <div class="section-head">
+        <div>
+          <span class="pill pill-lime">Proyek Pemrograman Web</span>
+          <h2 class="section-title">Tim Pengembang &amp; Dosen Pengampu</h2>
+          <p class="section-sub">Dikembangkan secara kolaboratif dengan pembagian wilayah kerja Frontend dan Backend yang terstruktur.</p>
+        </div>
+      </div>
+
+      <div class="team-grid">
+        <article class="bento-card team-card">
+          <span class="team-role">UI/UX &amp; Frontend Engineer</span>
+          <h3 class="team-name">Adam Rafiq Arrasyid</h3>
+          <p class="team-focus">Design System Bento Grid, Dual Theme (Dark &amp; Light Mode), slicing template modular di <code>views/</code>, responsivitas layout, serta interaktivitas Vanilla JS.</p>
+        </article>
+
+        <article class="bento-card team-card">
+          <span class="team-role">Backend &amp; System Logic Engineer</span>
+          <h3 class="team-name">Fakhriy Mubarak</h3>
+          <p class="team-focus">Arsitektur PHP Native MVC, skema MySQL 8 tabel, keamanan PDO Prepared Statements, autentikasi sesi, <code>ConflictService</code>, <code>SmartPlannerService</code>, dan <code>FinanceService</code>.</p>
+        </article>
+
+        <article class="bento-card team-card">
+          <span class="team-role" style="color: var(--accent-orange);">Dosen Pengampu Mata Kuliah</span>
+          <h3 class="team-name">Vera Irma Delianti, M.Pd.T.</h3>
+          <p class="team-focus">Pembimbing akademik proyek tugas besar Pemrograman Web: <em>Aplikasi Asisten Mahasiswa Berbasis Web Terintegrasi</em>.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="portal-footer">
+    <div class="container portal-footer-inner">
+      <span><strong>CampusOS &copy; 2026</strong> — Web-Based Student Assistant.</span>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <a href="https://github.com/Adraii/CampusOS" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://dash.infinityfree.com/accounts/if0_43694131/domains/campusos.infinityfree.me" target="_blank" rel="noopener noreferrer">Live PHP Deployment</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox Preview -->
+  <div class="lightbox" id="galleryLightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightboxCaption">Pratinjau Gambar</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="lightboxCloseBtn">Tutup &times;</button>
+      </div>
+      <img id="lightboxImg" src="" alt="Pratinjau gambar diperbesar">
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // 1. Theme Toggle with View Transitions Circular Reveal
+      var themeBtn = document.getElementById('themeToggleBtn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function(e) {
+          var current = document.documentElement.getAttribute('data-theme') || 'dark';
+          var next = current === 'dark' ? 'light' : 'dark';
+
+          function setTheme() {
+            document.documentElement.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('campusos-portal-theme', next);
+            } catch (err) {}
+          }
+
+          if (!document.startViewTransition) {
+            setTheme();
+            return;
+          }
+
+          var rect = themeBtn.getBoundingClientRect();
+          var x = rect.left + rect.width / 2;
+          var y = rect.top + rect.height / 2;
+          var radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+
+          var transition = document.startViewTransition(setTheme);
+          transition.ready.then(function() {
+            document.documentElement.animate(
+              { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + radius + 'px at ' + x + 'px ' + y + 'px)'] },
+              { duration: 360, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', pseudoElement: '::view-transition-new(root)' }
+            );
+          });
+        });
+      }
+
+      // 2. Copy-Ready Demo Credentials
+      document.querySelectorAll('[data-copy-target]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var targetId = btn.getAttribute('data-copy-target');
+          var targetEl = document.getElementById(targetId);
+          if (!targetEl) return;
+
+          var text = targetEl.textContent.trim();
+          var labelSpan = btn.querySelector('span');
+
+          function markCopied() {
+            btn.classList.add('is-copied');
+            if (labelSpan) labelSpan.textContent = 'Tersalin!';
+            setTimeout(function() {
+              btn.classList.remove('is-copied');
+              if (labelSpan) labelSpan.textContent = 'Copy';
+            }, 1800);
+          }
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(function() {
+              fallbackCopy(text, markCopied);
+            });
+          } else {
+            fallbackCopy(text, markCopied);
+          }
+        });
+      });
+
+      function fallbackCopy(text, cb) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          cb();
+        } catch (err) {}
+        document.body.removeChild(ta);
+      }
+
+      // 3. Lightbox Gallery Preview
+      var lightbox = document.getElementById('galleryLightbox');
+      var lightboxImg = document.getElementById('lightboxImg');
+      var lightboxCaption = document.getElementById('lightboxCaption');
+      var lightboxClose = document.getElementById('lightboxCloseBtn');
+
+      function closeLightbox() {
+        if (!lightbox) return;
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+      }
+
+      document.querySelectorAll('[data-lightbox-src]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          if (!lightbox || !lightboxImg) return;
+          lightboxImg.src = btn.getAttribute('data-lightbox-src') || '';
+          if (lightboxCaption) {
+            lightboxCaption.textContent = btn.getAttribute('data-lightbox-caption') || '';
+          }
+          lightbox.classList.add('is-open');
+          lightbox.setAttribute('aria-hidden', 'false');
+        });
+      });
+
+      if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+      if (lightbox) {
+        lightbox.addEventListener('click', function(e) {
+          if (e.target === lightbox) closeLightbox();
+        });
+      }
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeLightbox();
+      });
+    })();
+  </script>
+</body>
+</html>
