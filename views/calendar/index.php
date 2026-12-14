@@ -44,6 +44,46 @@ $categoryLabels = [
     'study_session' => 'Sesi Belajar',
     'exam'          => 'Ujian',
 ];
+
+if (!function_exists('formatAgendaNoteSummary')) {
+    /**
+     * Meringkas catatan paragraf panjang bawaan Smart Planner lama menjadi 1 baris padat
+     */
+    function formatAgendaNoteSummary(string $rawNote): string
+    {
+        $trimmed = trim($rawNote);
+        if ($trimmed === '') {
+            return '';
+        }
+
+        if (str_contains($trimmed, 'diprioritaskan utama dengan Skor Urgensi')) {
+            $prioMap = ['high' => 'Tinggi', 'medium' => 'Sedang', 'low' => 'Rendah'];
+            $prioLevel = 'Sedang';
+            if (preg_match('/\(Prioritas:\s*([^)]+)\)/i', $trimmed, $mPrio)) {
+                $key = strtolower(trim($mPrio[1]));
+                $prioLevel = $prioMap[$key] ?? ucfirst($key);
+            }
+
+            $score = preg_match('/Skor Urgensi\s+([\d.]+)/i', $trimmed, $mScore) ? $mScore[1] : '0.0';
+
+            if (str_contains($trimmed, 'melewati deadline')) {
+                $deadlinePart = 'Deadline terlewat';
+            } elseif (preg_match('/tersisa\s+([\d.]+)\s+jam\s+lagi/i', $trimmed, $mRem)) {
+                $deadlinePart = 'Deadline ' . $mRem[1] . ' jam lagi';
+            } else {
+                $deadlinePart = 'Deadline terdekat';
+            }
+
+            $estPart = preg_match('/estimasi pengerjaan\s+([\d.]+)j/i', $trimmed, $mEst)
+                ? " (Estimasi {$mEst[1]}j)"
+                : '';
+
+            return "Prioritas {$prioLevel} (Skor {$score}) • {$deadlinePart}{$estPart} • Celah kosong bebas bentrok";
+        }
+
+        return $trimmed;
+    }
+}
 ?>
 
 <!-- ========================================================================
@@ -232,9 +272,14 @@ $categoryLabels = [
                   📍 <?= e($ev['location']) ?>
                 </div>
               <?php endif; ?>
-              <?php if (!empty($ev['notes'])): ?>
-                <div style="font-size: var(--font-size-2xs); color: var(--text-muted); line-height: 1.4;">
-                  <?= e($ev['notes']) ?>
+              <?php if (!empty($ev['notes'])):
+                $displayNote = formatAgendaNoteSummary((string) $ev['notes']);
+              ?>
+                <div
+                  style="font-size: var(--font-size-2xs); color: var(--text-muted); line-height: 1.45; margin-top: 2px;"
+                  title="<?= e($ev['notes']) ?>"
+                >
+                  <?= e($displayNote) ?>
                 </div>
               <?php endif; ?>
 

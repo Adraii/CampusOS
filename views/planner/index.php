@@ -144,14 +144,29 @@ $idealSess  = (int) ($preferences['preferred_session_hours'] ?? 2);
     <div class="planner-rec-list">
       <?php foreach ($recommendations as $rec):
         $isHigh = (($rec['priority'] ?? '') === 'high');
-        $prioLabel = match ($rec['priority'] ?? 'medium') {
-            'high'   => 'Prioritas Tinggi',
-            'medium' => 'Prioritas Sedang',
-            default  => 'Prioritas Rendah',
+        $prioLevel = match ($rec['priority'] ?? 'medium') {
+            'high'   => 'Tinggi',
+            'medium' => 'Sedang',
+            default  => 'Rendah',
         };
+        $prioLabel = "Prioritas {$prioLevel}";
         $reasonRaw = (string) ($rec['reason'] ?? '');
         $deadlineTag = str_contains($reasonRaw, 'melewati deadline') ? 'Melewati deadline' : 'Deadline terdekat';
         $shortReason = "{$deadlineTag} • {$prioLabel} • Celah kosong tersedia";
+
+        // Ringkasan 1 baris padat untuk catatan kalender (notes)
+        $scoreDisplay = number_format((float) ($rec['urgency_score'] ?? 0), 1);
+        if (str_contains($reasonRaw, 'melewati deadline')) {
+            $deadlineSummary = 'Deadline terlewat';
+        } elseif (preg_match('/tersisa\s+([\d.]+)\s+jam\s+lagi/i', $reasonRaw, $mRem)) {
+            $deadlineSummary = 'Deadline ' . $mRem[1] . ' jam lagi';
+        } else {
+            $deadlineSummary = 'Deadline terdekat';
+        }
+        $estDisplay = preg_match('/estimasi pengerjaan\s+([\d.]+)j/i', $reasonRaw, $mEst)
+            ? $mEst[1]
+            : number_format((float) ($rec['session_duration_hours'] ?? 2.0), 1);
+        $compactNote = "{$prioLabel} (Skor {$scoreDisplay}) • {$deadlineSummary} (Estimasi {$estDisplay}j) • Celah kosong bebas bentrok";
       ?>
         <div class="planner-rec-card--clean <?= $isHigh ? 'is-high' : '' ?>">
           <!-- Baris 1: Nama Mata Kuliah (badge) + Judul Tugas -->
@@ -188,7 +203,7 @@ $idealSess  = (int) ($preferences['preferred_session_hours'] ?? 2);
               <input type="hidden" name="start_time" value="<?= e($rec['start_time']) ?>">
               <input type="hidden" name="end_time" value="<?= e($rec['end_time']) ?>">
               <input type="hidden" name="location" value="Sesi Belajar Mandiri (Smart Planner)">
-              <input type="hidden" name="notes" value="<?= e($rec['reason']) ?>">
+              <input type="hidden" name="notes" value="<?= e($compactNote) ?>">
               <button
                 type="submit"
                 class="btn-lime btn-sm"
