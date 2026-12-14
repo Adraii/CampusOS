@@ -465,4 +465,224 @@ document.addEventListener('DOMContentLoaded', () => {
       HTMLFormElement.prototype.submit.call(form);
     });
   });
+
+  // ==========================================================================
+  // 11. INTERACTIVE ONBOARDING TOUR (SPOTLIGHT & POPOVER)
+  // ==========================================================================
+  function initOnboardingTour() {
+    const overlay = document.getElementById('tourOverlay');
+    const spotlight = document.getElementById('tourSpotlight');
+    const popover = document.getElementById('tourPopover');
+    const triggerBtn = document.getElementById('onboardingTourTrigger');
+    const stepBadge = document.getElementById('tourStepBadge');
+    const stepTitle = document.getElementById('tourStepTitle');
+    const stepDesc = document.getElementById('tourStepDesc');
+    const dotsContainer = document.getElementById('tourProgressDots');
+    const prevBtn = document.getElementById('tourPrevBtn');
+    const nextBtn = document.getElementById('tourNextBtn');
+    const skipBtn = document.getElementById('tourSkipBtn');
+    const closeBtn = document.getElementById('tourCloseBtn');
+
+    if (!overlay || !spotlight || !popover) return;
+
+    const steps = [
+      {
+        selector: '#appSidebar',
+        title: 'Menu Utama',
+        text: 'Kelola mata kuliah, kalender, daftar tugas, smart planner, dan keuangan dari sini.'
+      },
+      {
+        selector: '.kpi-grid-4',
+        title: 'Ringkasan Harian',
+        text: 'Pantau total SKS, tugas aktif, dan sisa anggaran bulanan secara sekilas.'
+      },
+      {
+        selector: '[aria-label="Jadwal Hari Ini dan Rekomendasi Smart Planner"], .bento-grid-split, .calendar-layout, .bento-card',
+        title: 'Fokus Hari Ini',
+        text: 'Lihat kelas yang harus dihadiri dan tenggat tugas terdekat.'
+      },
+      {
+        selector: '#topbarQuickActions',
+        title: 'Mulai Mengisi Data',
+        text: 'Gunakan tombol tambah cepat untuk mencatat jadwal atau tugas pertamamu.'
+      }
+    ];
+
+    let activeIndex = 0;
+    let isOpen = false;
+
+    function resolveTarget(selectorList) {
+      const candidates = selectorList.split(',').map((s) => s.trim());
+      for (const sel of candidates) {
+        const el = document.querySelector(sel);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            return el;
+          }
+        }
+      }
+      return null;
+    }
+
+    function positionStep(index) {
+      const step = steps[index];
+      if (!step) return;
+
+      const targetEl = resolveTarget(step.selector);
+
+      if (window.innerWidth <= 860) {
+        toggleMobileDrawer(step.selector === '#appSidebar');
+      }
+
+      if (stepBadge) stepBadge.textContent = `Langkah ${index + 1} dari ${steps.length}`;
+      if (stepTitle) stepTitle.textContent = step.title;
+      if (stepDesc) stepDesc.textContent = step.text;
+
+      if (dotsContainer) {
+        dotsContainer.innerHTML = steps
+          .map((_, i) => `<span class="tour-dot ${i === index ? 'is-active' : ''}"></span>`)
+          .join('');
+      }
+
+      if (prevBtn) {
+        prevBtn.style.display = index === 0 ? 'none' : 'inline-flex';
+      }
+      if (nextBtn) {
+        nextBtn.textContent = index === steps.length - 1 ? 'Selesai' : 'Lanjut';
+      }
+
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      requestAnimationFrame(() => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const pad = 6;
+        const gap = 14;
+
+        if (targetEl) {
+          const rect = targetEl.getBoundingClientRect();
+          spotlight.style.opacity = '1';
+          spotlight.style.top = `${Math.max(4, rect.top - pad)}px`;
+          spotlight.style.left = `${Math.max(4, rect.left - pad)}px`;
+          spotlight.style.width = `${Math.min(vw - 8, rect.width + pad * 2)}px`;
+          spotlight.style.height = `${Math.min(vh - 8, rect.height + pad * 2)}px`;
+
+          const popRect = popover.getBoundingClientRect();
+          const popW = popRect.width || 340;
+          const popH = popRect.height || 200;
+
+          let top;
+          let left;
+
+          if (vw <= 640) {
+            left = Math.max(12, (vw - popW) / 2);
+            top = vh - popH - 16;
+          } else if (rect.right + gap + popW <= vw - 12 && rect.width < vw * 0.45) {
+            left = rect.right + gap;
+            top = Math.min(vh - popH - 16, Math.max(16, rect.top));
+          } else if (rect.bottom + gap + popH <= vh - 12) {
+            top = rect.bottom + gap;
+            left = Math.min(vw - popW - 16, Math.max(16, rect.left));
+          } else if (rect.top - gap - popH >= 12) {
+            top = rect.top - gap - popH;
+            left = Math.min(vw - popW - 16, Math.max(16, rect.left));
+          } else {
+            left = Math.max(16, (vw - popW) / 2);
+            top = Math.max(16, (vh - popH) / 2);
+          }
+
+          popover.style.top = `${Math.round(top)}px`;
+          popover.style.left = `${Math.round(left)}px`;
+        } else {
+          spotlight.style.opacity = '0';
+          const popRect = popover.getBoundingClientRect();
+          popover.style.top = `${Math.max(16, Math.round((vh - (popRect.height || 200)) / 2))}px`;
+          popover.style.left = `${Math.max(16, Math.round((vw - (popRect.width || 340)) / 2))}px`;
+        }
+      });
+    }
+
+    function openTour(startIndex = 0) {
+      activeIndex = startIndex;
+      isOpen = true;
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('no-scroll');
+      positionStep(activeIndex);
+      if (nextBtn) setTimeout(() => nextBtn.focus(), 60);
+    }
+
+    function finishTour() {
+      isOpen = false;
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('no-scroll');
+      if (window.innerWidth <= 860) {
+        toggleMobileDrawer(false);
+      }
+      try {
+        localStorage.setItem('campusos-tour-done', '1');
+      } catch (e) {
+        // ignore storage errors
+      }
+    }
+
+    if (triggerBtn) {
+      triggerBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openTour(0);
+      });
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        if (activeIndex > 0) {
+          activeIndex--;
+          positionStep(activeIndex);
+        }
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (activeIndex < steps.length - 1) {
+          activeIndex++;
+          positionStep(activeIndex);
+        } else {
+          finishTour();
+        }
+      });
+    }
+
+    if (skipBtn) skipBtn.addEventListener('click', finishTour);
+    if (closeBtn) closeBtn.addEventListener('click', finishTour);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) {
+        finishTour();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (isOpen) positionStep(activeIndex);
+    });
+
+    // Otomatis buka tur hanya jika belum selesai DAN akun pengguna masih kosong (SKS=0, Tugas=0)
+    let tourDone = false;
+    try {
+      tourDone = localStorage.getItem('campusos-tour-done') === '1';
+    } catch (e) {
+      tourDone = false;
+    }
+
+    const isEmptyUser = document.body.getAttribute('data-is-empty-user') === '1';
+    if (!tourDone && isEmptyUser) {
+      setTimeout(() => openTour(0), 350);
+    }
+  }
+
+  initOnboardingTour();
 });

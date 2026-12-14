@@ -144,39 +144,43 @@ $idealSess  = (int) ($preferences['preferred_session_hours'] ?? 2);
     <div class="planner-rec-list">
       <?php foreach ($recommendations as $rec):
         $isHigh = (($rec['priority'] ?? '') === 'high');
-        $prioBadgeClass = $isHigh ? 'pill-orange' : (($rec['priority'] ?? '') === 'medium' ? 'pill-lime' : 'pill-neutral');
+        $prioLabel = match ($rec['priority'] ?? 'medium') {
+            'high'   => 'Prioritas Tinggi',
+            'medium' => 'Prioritas Sedang',
+            default  => 'Prioritas Rendah',
+        };
+        $reasonRaw = (string) ($rec['reason'] ?? '');
+        $deadlineTag = str_contains($reasonRaw, 'melewati deadline') ? 'Melewati deadline' : 'Deadline terdekat';
+        $shortReason = "{$deadlineTag} • {$prioLabel} • Celah kosong tersedia";
       ?>
-        <div class="planner-rec-card <?= $isHigh ? 'is-high' : '' ?>">
-          <div class="planner-rec-top">
-            <div class="planner-rec-badges">
-              <span class="pill pill-neutral">
-                <?= e($rec['day_name']) ?>, <?= date('d M Y', strtotime($rec['date'])) ?>
-              </span>
-              <span class="pill pill-lime">
-                <?= e($rec['start_time']) ?> - <?= e($rec['end_time']) ?> WIB (<?= e($rec['session_duration_hours']) ?> Jam)
-              </span>
-              <span class="pill <?= $prioBadgeClass ?>">
-                Prioritas <?= ucfirst(e($rec['priority'] ?? 'Medium')) ?>
-              </span>
-            </div>
-
-            <span style="font-family: var(--font-family-mono); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); color: var(--accent-lime);">
-              Skor Urgensi: <?= e($rec['urgency_score']) ?>
+        <div class="planner-rec-card--clean <?= $isHigh ? 'is-high' : '' ?>">
+          <!-- Baris 1: Nama Mata Kuliah (badge) + Judul Tugas -->
+          <div class="planner-rec-head">
+            <span class="planner-rec-course-badge">
+              <span class="course-dot" style="background-color: <?= e($rec['color_hex'] ?? '#C8F538') ?>;"></span>
+              <span><?= e($rec['course_name'] ?? 'Umum') ?></span>
             </span>
+            <span class="planner-rec-task-name"><?= e($rec['task_title']) ?></span>
           </div>
 
-          <div class="planner-rec-title">
-            <?= e($rec['task_title']) ?>
-            <span class="planner-rec-course">• <?= e($rec['course_name'] ?? 'Umum') ?></span>
-          </div>
+          <div class="planner-rec-footer">
+            <div class="planner-rec-meta-stack">
+              <!-- Baris 2: Hari & Jam Rekomendasi -->
+              <div class="planner-rec-schedule-row">
+                <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span><?= e($rec['day_name']) ?>, <?= e($rec['start_time']) ?> &ndash; <?= e($rec['end_time']) ?></span>
+              </div>
 
-          <div class="planner-rec-body">
-            <!-- Kotak Alasan Transparan (Reason Box) -->
-            <div class="planner-reason-box">
-              <strong>Alasan Rekomendasi:</strong> <?= e($rec['reason']) ?>
+              <!-- Baris 3: Alasan Singkat (maksimal 1 baris ringkas) -->
+              <div class="planner-rec-reason-line" title="<?= e($reasonRaw) ?>">
+                <?= e($shortReason) ?>
+              </div>
             </div>
 
-            <!-- Form Persetujuan Eksplisit ke Kalender (POST ke TaskController::storeEvent) -->
+            <!-- Aksi: Tombol Setujui Jadwal -->
             <form method="POST" action="index.php?page=calendar&action=store_event" style="flex-shrink: 0;">
               <input type="hidden" name="title" value="Belajar: <?= e($rec['task_title']) ?>">
               <input type="hidden" name="category" value="study_session">
@@ -187,7 +191,7 @@ $idealSess  = (int) ($preferences['preferred_session_hours'] ?? 2);
               <input type="hidden" name="notes" value="<?= e($rec['reason']) ?>">
               <button
                 type="submit"
-                class="btn-lime"
+                class="btn-lime btn-sm"
                 data-confirm="Simpan sesi belajar <?= e($rec['day_name']) ?> <?= e($rec['start_time']) ?>-<?= e($rec['end_time']) ?> WIB ke Kalender Kegiatanmu?"
                 data-confirm-title="Simpan Sesi Belajar"
                 data-confirm-label="Ya, Simpan"
@@ -196,7 +200,7 @@ $idealSess  = (int) ($preferences['preferred_session_hours'] ?? 2);
                 <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
-                <span>Setujui &amp; Simpan ke Kalender</span>
+                <span>Setujui Jadwal</span>
               </button>
             </form>
           </div>

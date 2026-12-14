@@ -68,6 +68,16 @@ $headerInfo = $pageHeadings[$currentPage] ?? [
     'title'    => 'CampusOS',
     'subtitle' => 'Web-based Student Assistant',
 ];
+
+// Deteksi pengguna baru yang datanya masih kosong (SKS = 0 & Tugas = 0) pada halaman Dashboard
+$isEmptyNewUser = false;
+if ($currentPage === 'dashboard') {
+    $dashTotalSks = (int) ($totalSks ?? 0);
+    $dashTotalTasks = isset($taskCounts['total'])
+        ? (int) $taskCounts['total']
+        : count($urgentTasks ?? []);
+    $isEmptyNewUser = ($dashTotalSks === 0 && $dashTotalTasks === 0);
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -100,7 +110,7 @@ $headerInfo = $pageHeadings[$currentPage] ?? [
     })();
   </script>
 </head>
-<body>
+<body data-is-empty-user="<?= $isEmptyNewUser ? '1' : '0' ?>">
   <!-- Mobile Drawer Overlay -->
   <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
@@ -219,6 +229,10 @@ $headerInfo = $pageHeadings[$currentPage] ?? [
         </div>
 
         <div class="topbar-actions">
+          <button type="button" class="tour-help-btn" id="onboardingTourTrigger" aria-label="Buka Panduan Penggunaan" title="Panduan Penggunaan CampusOS">
+            <span>? Panduan</span>
+          </button>
+
           <button type="button" class="theme-toggle-btn" id="themeToggleBtn" aria-label="Ganti Tema (Gelap/Terang)" title="Ganti Tema">
             <svg class="ui-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="5"></circle>
@@ -237,21 +251,23 @@ $headerInfo = $pageHeadings[$currentPage] ?? [
             <span class="theme-label-text">Tema</span>
           </button>
 
-          <a href="index.php?page=finance" class="btn-secondary">
-            <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            <span>Catat Transaksi</span>
-          </a>
+          <div id="topbarQuickActions" style="display: inline-flex; align-items: center; gap: var(--space-3);">
+            <a href="index.php?page=finance" class="btn-secondary">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Catat Transaksi</span>
+            </a>
 
-          <button type="button" class="btn-lime" data-open-modal="<?= $currentPage === 'tasks' ? 'taskCreateModal' : 'quickTaskModal' ?>">
-            <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            <span>Tambah Tugas</span>
-          </button>
+            <button type="button" class="btn-lime" data-open-modal="<?= $currentPage === 'tasks' ? 'taskCreateModal' : 'quickTaskModal' ?>">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Tambah Tugas</span>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -372,6 +388,31 @@ $headerInfo = $pageHeadings[$currentPage] ?? [
       <div class="modal-footer">
         <button type="button" class="btn-secondary" id="confirmModalCancelBtn">Batal</button>
         <button type="button" class="btn-danger" id="confirmModalConfirmBtn">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       5. INTERACTIVE ONBOARDING TOUR OVERLAY (SPOTLIGHT & POPOVER)
+       ==================================================================== -->
+  <div class="tour-overlay" id="tourOverlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="tourStepTitle">
+    <div class="tour-spotlight" id="tourSpotlight" aria-hidden="true"></div>
+    <div class="tour-popover" id="tourPopover">
+      <div class="tour-popover-top">
+        <span class="tour-step-badge" id="tourStepBadge">Langkah 1 dari 4</span>
+        <button type="button" class="modal-close-btn" id="tourCloseBtn" aria-label="Tutup Panduan" style="width:28px; height:28px; font-size:1rem;">&times;</button>
+      </div>
+      <div>
+        <h2 class="tour-title" id="tourStepTitle">Menu Utama</h2>
+        <p class="tour-desc" id="tourStepDesc"></p>
+      </div>
+      <div class="tour-progress-dots" id="tourProgressDots" aria-hidden="true"></div>
+      <div class="tour-popover-footer">
+        <button type="button" class="tour-skip-btn" id="tourSkipBtn">Lewati</button>
+        <div class="tour-nav-btns">
+          <button type="button" class="btn-secondary btn-sm" id="tourPrevBtn">Sebelumnya</button>
+          <button type="button" class="btn-lime btn-sm" id="tourNextBtn">Lanjut</button>
+        </div>
       </div>
     </div>
   </div>

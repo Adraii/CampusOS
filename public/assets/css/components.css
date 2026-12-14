@@ -1443,4 +1443,265 @@
   color: var(--accent-lime);
 }
 
+/* ==========================================================================
+   16. STREAMLINED SMART PLANNER CARDS (CLEAN & COMPACT)
+   ========================================================================== */
+.planner-rec-card--clean {
+  background-color: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-lime);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.planner-rec-card--clean.is-high {
+  border-left-color: var(--accent-orange);
+}
+
+.planner-rec-card--clean:hover {
+  border-color: var(--border-strong);
+  border-left-color: var(--accent-lime);
+  background-color: var(--bg-card-hover);
+}
+
+.planner-rec-card--clean.is-high:hover {
+  border-left-color: var(--accent-orange);
+}
+
+.planner-rec-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.planner-rec-course-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.planner-rec-task-name {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.planner-rec-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.planner-rec-meta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.planner-rec-schedule-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--accent-lime-readable);
+}
+
+.planner-rec-reason-line {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .planner-rec-reason-line {
+    white-space: normal;
+  }
+
+  .theme-toggle-btn .theme-label-text {
+    display: none;
+  }
+
+  .tour-help-btn {
+    padding: 8px 10px;
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* ==========================================================================
+   17. INTERACTIVE ONBOARDING TOUR (SPOTLIGHT & POPOVER)
+   ========================================================================== */
+.tour-help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.tour-help-btn:hover {
+  background-color: var(--bg-card-hover);
+  border-color: var(--accent-lime-border);
+  color: var(--accent-lime-readable);
+  transform: translateY(-1px);
+}
+
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 450;
+  display: none;
+  pointer-events: auto;
+}
+
+.tour-overlay.is-open {
+  display: block;
+}
+
+.tour-spotlight {
+  position: fixed;
+  border-radius: var(--radius-card);
+  border: 2px solid var(--accent-lime);
+  box-shadow: 0 0 0 9999px var(--tour-scrim), 0 0 0 5px var(--accent-lime-soft);
+  pointer-events: none;
+  transition: top 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              left 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              width 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              height 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              opacity 200ms ease;
+  z-index: 451;
+}
+
+.tour-popover {
+  position: fixed;
+  width: min(360px, calc(100vw - 24px));
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  z-index: 452;
+  transition: top 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              left 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tour-popover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tour-step-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent-lime-soft);
+  border: 1px solid var(--accent-lime-border);
+  color: var(--accent-lime-readable);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.02em;
+}
+
+.tour-title {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.tour-desc {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.tour-progress-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tour-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: var(--border-strong);
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.tour-dot.is-active {
+  width: 20px;
+  background-color: var(--accent-lime);
+}
+
+.tour-popover-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.tour-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tour-skip-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  padding: 6px 4px;
+  transition: color var(--transition-fast);
+}
+
+.tour-skip-btn:hover {
+  color: var(--text-primary);
+}
+
+
 

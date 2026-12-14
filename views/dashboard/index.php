@@ -342,43 +342,75 @@ $topUrgentTask = $urgentTasks[0] ?? null;
       <span class="pill pill-lime">Rule-Based Engine</span>
     </div>
 
-    <?php if ($topRec): ?>
-      <div class="planner-rec-card <?= ($topRec['priority'] ?? '') === 'high' ? 'is-high' : '' ?>">
-        <div class="planner-rec-top">
-          <div class="planner-rec-badges">
-            <span class="pill pill-lime">
-              <?= e($topRec['day_name']) ?> • <?= e($topRec['start_time']) ?> - <?= e($topRec['end_time']) ?> (<?= e($topRec['session_duration_hours']) ?>j)
-            </span>
-            <span class="pill <?= ($topRec['priority'] ?? '') === 'high' ? 'pill-orange' : 'pill-neutral' ?>">
-              Prioritas <?= ucfirst(e($topRec['priority'] ?? 'Medium')) ?>
-            </span>
+    <?php if ($topRec):
+      $topRecIsHigh = (($topRec['priority'] ?? '') === 'high');
+      $topRecPrioLabel = match ($topRec['priority'] ?? 'medium') {
+          'high'   => 'Prioritas Tinggi',
+          'medium' => 'Prioritas Sedang',
+          default  => 'Prioritas Rendah',
+      };
+      $topRecReasonRaw = (string) ($topRec['reason'] ?? '');
+      $topRecDeadlineTag = str_contains($topRecReasonRaw, 'melewati deadline') ? 'Melewati deadline' : 'Deadline terdekat';
+      $topRecShortReason = "{$topRecDeadlineTag} • {$topRecPrioLabel} • Celah kosong tersedia";
+    ?>
+      <div class="planner-rec-card--clean <?= $topRecIsHigh ? 'is-high' : '' ?>">
+        <div class="planner-rec-head">
+          <span class="planner-rec-course-badge">
+            <span class="course-dot" style="background-color: <?= e($topRec['color_hex'] ?? '#C8F538') ?>;"></span>
+            <span><?= e($topRec['course_name'] ?? 'Umum') ?></span>
+          </span>
+          <span class="planner-rec-task-name"><?= e($topRec['task_title']) ?></span>
+        </div>
+
+        <div class="planner-rec-footer">
+          <div class="planner-rec-meta-stack">
+            <div class="planner-rec-schedule-row">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span><?= e($topRec['day_name']) ?>, <?= e($topRec['start_time']) ?> &ndash; <?= e($topRec['end_time']) ?></span>
+            </div>
+            <div class="planner-rec-reason-line" title="<?= e($topRecReasonRaw) ?>">
+              <?= e($topRecShortReason) ?>
+            </div>
           </div>
-        </div>
-        <div class="planner-rec-title"><?= e($topRec['task_title']) ?></div>
-        <div class="planner-reason-box">
-          <strong>Alasan Rekomendasi:</strong> <?= e($topRec['reason']) ?>
-        </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <a href="index.php?page=planner" class="btn-lime btn-sm">Tinjau &amp; Setujui Jadwal</a>
+
+          <a href="index.php?page=planner" class="btn-lime btn-sm">Setujui Jadwal</a>
         </div>
       </div>
-    <?php elseif ($topUrgentTask): ?>
-      <div class="planner-rec-card <?= ($topUrgentTask['priority'] ?? '') === 'high' ? 'is-high' : '' ?>">
-        <div class="planner-rec-top">
-          <div class="planner-rec-badges">
-            <span class="pill pill-lime">Prioritas Utama Berikutnya</span>
-            <span class="pill <?= ($topUrgentTask['priority'] ?? '') === 'high' ? 'pill-orange' : 'pill-neutral' ?>">
-              <?= ucfirst(e($topUrgentTask['priority'] ?? 'Medium')) ?> • <?= number_format((float)($topUrgentTask['estimated_hours'] ?? 2.0), 1) ?> Jam
-            </span>
+    <?php elseif ($topUrgentTask):
+      $topTaskIsHigh = (($topUrgentTask['priority'] ?? '') === 'high');
+      $topTaskPrioLabel = match ($topUrgentTask['priority'] ?? 'medium') {
+          'high'   => 'Prioritas Tinggi',
+          'medium' => 'Prioritas Sedang',
+          default  => 'Prioritas Rendah',
+      };
+    ?>
+      <div class="planner-rec-card--clean <?= $topTaskIsHigh ? 'is-high' : '' ?>">
+        <div class="planner-rec-head">
+          <span class="planner-rec-course-badge">
+            <span class="course-dot" style="background-color: <?= e($topUrgentTask['color_hex'] ?? '#C8F538') ?>;"></span>
+            <span><?= e($topUrgentTask['course_name'] ?? 'Umum') ?></span>
+          </span>
+          <span class="planner-rec-task-name"><?= e($topUrgentTask['title']) ?></span>
+        </div>
+
+        <div class="planner-rec-footer">
+          <div class="planner-rec-meta-stack">
+            <div class="planner-rec-schedule-row">
+              <svg class="ui-icon ui-icon-xs" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Tenggat <?= date('d M', strtotime($topUrgentTask['deadline_date'])) ?>, <?= e(substr($topUrgentTask['deadline_time'] ?? '23:59', 0, 5)) ?> WIB</span>
+            </div>
+            <div class="planner-rec-reason-line">
+              Deadline terdekat • <?= e($topTaskPrioLabel) ?> • Estimasi <?= number_format((float)($topUrgentTask['estimated_hours'] ?? 2.0), 1) ?> jam
+            </div>
           </div>
-        </div>
-        <div class="planner-rec-title"><?= e($topUrgentTask['title']) ?></div>
-        <div class="planner-reason-box">
-          <strong>Alasan Prioritas:</strong> Tenggat terdekat pada <strong><?= date('d M Y', strtotime($topUrgentTask['deadline_date'])) ?> pukul <?= e(substr($topUrgentTask['deadline_time'] ?? '23:59', 0, 5)) ?> WIB</strong> dengan estimasi <?= number_format((float)($topUrgentTask['estimated_hours'] ?? 2.0), 1) ?> jam. Buka Smart Planner untuk melihat pemetaan slot kosong tanpa bentrok kuliah.
-        </div>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-          <a href="index.php?page=planner" class="btn-lime btn-sm">Buka Smart Planner</a>
-          <a href="index.php?page=tasks" class="btn-secondary btn-sm">Lihat Semua Tugas</a>
+
+          <a href="index.php?page=planner" class="btn-lime btn-sm">Buka Planner</a>
         </div>
       </div>
     <?php else: ?>
