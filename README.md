@@ -10,6 +10,12 @@
 > **Judul Proyek Akademik:**  
 > *Pengembangan Aplikasi Asisten Mahasiswa Berbasis Web dengan Integrasi Manajemen Akademik, Perencanaan Aktivitas, dan Pengelolaan Keuangan Pribadi.*
 
+## 🚀 Akses Cepat & Live Demo
+
+- **Portal GitHub Pages:** [https://adraii.github.io/CampusOS/](https://adraii.github.io/CampusOS/)
+- **Aplikasi Live (PHP 8+ & MySQL):** [https://campusos.infinityfree.me/](https://campusos.infinityfree.me/)
+- **Akun Demo:** `mahasiswa@campusos.test` / `password123` *(atau daftar akun baru untuk melihat fitur **Interactive Onboarding Tour** otomatis saat dashboard masih kosong)*.
+
 ---
 
 ## 📌 Daftar Isi
